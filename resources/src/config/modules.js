@@ -36,16 +36,30 @@ export const TOGGLEABLE_MODULES = [
 
 const MODULE_KEYS = new Set(TOGGLEABLE_MODULES.map(m => m.key));
 
+// Steel shop fork: hide vertical/industry packs unless explicitly enabled in Settings → Modules.
+export const STEEL_SHOP_MODULES_OFF_BY_DEFAULT = [
+    'assets',
+    'projects',
+    'bookings',
+    'service',
+    'fleet',
+    'hospital',
+    'school',
+];
+const STEEL_OFF = new Set(STEEL_SHOP_MODULES_OFF_BY_DEFAULT);
+
 // First URL segment -> module key, for the router guard.
 const PREFIX_TO_MODULE = {};
 for (const m of TOGGLEABLE_MODULES) {
     for (const p of m.pathPrefixes) PREFIX_TO_MODULE[p] = m.key;
 }
 
-/** True when `key` is enabled under the given flags map (null map = all on). */
+/** True when `key` is enabled under the given flags map (null = steel-shop defaults). */
 export function isModuleEnabled(flags, key) {
     if (!MODULE_KEYS.has(key)) return true; // not toggleable -> always on
-    if (!flags || typeof flags !== 'object') return true;
+    if (!flags || typeof flags !== 'object') {
+        return !STEEL_OFF.has(key);
+    }
     return flags[key] !== false;
 }
 

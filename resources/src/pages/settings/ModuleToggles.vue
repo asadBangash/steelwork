@@ -55,7 +55,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import { useI18n } from 'vue-i18n';
 import { SaveOutlined, UndoOutlined, AppstoreOutlined } from '@ant-design/icons-vue';
-import { TOGGLEABLE_MODULES } from '../../config/modules';
+import { TOGGLEABLE_MODULES, isModuleEnabled } from '../../config/modules';
 import { MENU } from '../../config/menu';
 import { MENU_ICONS } from '../../config/menuIcons';
 import { useAuthStore } from '../../stores/auth';
@@ -76,7 +76,7 @@ const flags = reactive({});
 
 function applyFlags(map) {
   for (const m of TOGGLEABLE_MODULES) {
-    flags[m.key] = !map || map[m.key] !== false;
+    flags[m.key] = isModuleEnabled(map, m.key);
   }
 }
 

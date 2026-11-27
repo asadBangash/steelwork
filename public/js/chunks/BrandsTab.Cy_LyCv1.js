@@ -1,0 +1,1 @@
+import{_ as n}from"./EntitySyncTab.D24AO2P6.js";import{c as s,H as o}from"../app.D-9u6Oi2.js";import"./UploadOutlined.jfP_c_V6.js";const p={__name:"BrandsTab",emits:["ready","refreshed"],setup(a){return(r,e)=>(s(),o(n,{entity:"brands","list-endpoint":"brands",onReady:e[0]||(e[0]=t=>r.$emit("ready")),onRefreshed:e[1]||(e[1]=t=>r.$emit("refreshed"))}))}};export{p as default};

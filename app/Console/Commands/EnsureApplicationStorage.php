@@ -113,7 +113,11 @@ class EnsureApplicationStorage extends Command
     private function relativeLinkTarget(string $linkPath, string $targetPath): string
     {
         $linkDir = dirname($linkPath);
-        $relative = str_replace('\\', '/', (string) relative_path($linkDir, $targetPath));
+        if (function_exists('relative_path')) {
+            $relative = str_replace('\\', '/', (string) \relative_path($linkDir, $targetPath));
+        } else {
+            $relative = '../storage/app/public';
+        }
 
         return $relative === '' ? '.' : $relative;
     }

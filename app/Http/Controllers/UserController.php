@@ -121,7 +121,7 @@ class UserController extends BaseController
             'dark_mode' => (bool) ($settings->dark_mode ?? false),
             'enable_kitchen_display' => (bool) ($settings->enable_kitchen_display ?? false),
             'vehicle_fitment_enabled' => (bool) ($settings->vehicle_fitment_enabled ?? false),
-            'timezone' => $this->getEnvValue('APP_TIMEZONE', 'UTC'),
+            'timezone' => config('app.timezone', 'UTC'),
             // Admin-defined sidebar arrangement (null = default menu.js order) —
             // applied by the SPA for every user at boot.
             'sidebar_menu_order' => ($settings && $settings->sidebar_menu_order)
@@ -139,7 +139,10 @@ class UserController extends BaseController
                 : null,
         ];
 
-        $permissions = $user->roles()->first()?->permissions->pluck('name') ?? [];
+        $role = $user->roles()->first();
+        $permissions = ($role && $role->permissions)
+            ? $role->permissions->pluck('name')->all()
+            : [];
 
         $productsAlerts = product_warehouse::join('products', 'product_warehouse.product_id', '=', 'products.id')
             ->whereRaw('qte <= stock_alert')

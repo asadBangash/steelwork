@@ -24,8 +24,8 @@ class EnsurePassportKeys extends Command
 
         if (! $this->keysLookValid($private, $public)) {
             $this->warn('Passport keys missing or invalid — generating new keys…');
-            Artisan::call('passport:keys', ['--force' => true]);
-            $this->line(Artisan::output());
+            Artisan::call('passport:keys', ['--force' => true, '--no-interaction' => true]);
+            $this->line(trim(Artisan::output()));
         } else {
             $this->info('Passport RSA keys already present.');
         }
@@ -34,9 +34,19 @@ class EnsurePassportKeys extends Command
         @chmod($public, 0600);
 
         if (Schema::hasTable('oauth_clients') && ! $this->hasPersonalAccessClient()) {
-            $this->warn('No personal access OAuth client — running passport:install…');
-            Artisan::call('passport:install', ['--force' => true]);
-            $this->line(Artisan::output());
+            $this->warn('No personal access OAuth client — creating one (non-interactive)…');
+            // passport:install can hang on shared hosts; a single personal client is enough.
+            Artisan::call('passport:client', [
+                '--personal' => true,
+                '--name' => config('app.name', 'G-TechX').' Personal Access',
+                '--no-interaction' => true,
+            ]);
+            $out = trim(Artisan::output());
+            if ($out !== '') {
+                $this->line($out);
+            }
+        } else {
+            $this->info('Personal access OAuth client already configured.');
         }
 
         $this->newLine();
@@ -63,9 +73,16 @@ class EnsurePassportKeys extends Command
 
     private function hasPersonalAccessClient(): bool
     {
-        return DB::table('oauth_clients')
-            ->where('personal_access_client', true)
-            ->where('revoked', false)
+        if (! Schema::hasTable('oauth_personal_access_clients')) {
+            return DB::table('oauth_clients')
+                ->where('personal_access_client', 1)
+                ->where('revoked', 0)
+                ->exists();
+        }
+
+        return DB::table('oauth_personal_access_clients')
+            ->join('oauth_clients', 'oauth_clients.id', '=', 'oauth_personal_access_clients.client_id')
+            ->where('oauth_clients.revoked', 0)
             ->exists();
     }
 }

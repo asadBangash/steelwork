@@ -34,7 +34,7 @@ echo "==> Laravel optimize"
 php artisan config:clear
 php artisan migrate --force
 php artisan migrate --path=vendor/laravel/passport/database/migrations --force 2>/dev/null || true
-php artisan passport:keys --force 2>/dev/null || true
+php artisan passport:ensure-keys
 
 if [[ ! -f storage/app/public/installed ]]; then
   php artisan tinker --execute="Illuminate\Support\Facades\Storage::disk('public')->put('installed', 'OK');" 2>/dev/null || true
